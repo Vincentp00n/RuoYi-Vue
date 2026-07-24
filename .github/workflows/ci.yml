@@ -31,3 +31,7 @@ jobs:
 
       - name: Build and test with Maven
         run: mvn --batch-mode --update-snapshots verify
+
+
+      - name: Demonstrate a failed check
+        run: exit 1
