@@ -43,7 +43,7 @@ services:
       - backend
 
   app:
-    image: ruoyi-admin:dev
+    image: ${APP_IMAGE:-ruoyi-admin:dev}
     build:
       context: .
       dockerfile: Dockerfile
@@ -62,7 +62,7 @@ services:
       SPRING_DATA_REDIS_PORT: 6379
       SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     volumes:
       - app_logs:/home/ruoyi/logs
       - app_upload:/app/upload
