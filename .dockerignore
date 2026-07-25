@@ -1,0 +1,11 @@
+.git
+.github
+.idea
+.vscode
+.DS_Store
+**/target
+ruoyi-ui/node_modules
+ruoyi-ui/dist
+logs
+upload
+*.log
