@@ -62,7 +62,42 @@ jobs:
           cache-to: type=gha,mode=max
           provenance: false
 
+  deploy:
+    name: Deploy to Alibaba Cloud ECS
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
 
+    concurrency:
+      group: ruoyi-production
+      cancel-in-progress: false
+
+    steps:
+      - name: Configure deployment SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.ECS_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.ECS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/ruoyi_deploy
+          chmod 600 ~/.ssh/ruoyi_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Deploy Git SHA image to ECS
+        env:
+          ECS_HOST: ${{ vars.ECS_HOST }}
+          ECS_USER: ${{ vars.ECS_USER }}
+          IMAGE: ${{ vars.ACR_REGISTRY }}/${{ vars.ACR_NAMESPACE }}/ruoyi-admin:${{ github.sha }}
+        run: |
+          ssh \
+            -i ~/.ssh/ruoyi_deploy \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o ConnectTimeout=15 \
+            "$ECS_USER@$ECS_HOST" \
+            "deploy $IMAGE"
 
 
 
